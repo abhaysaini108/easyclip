@@ -1,0 +1,32 @@
+Easyclip — License and Third-Party Notices
+=========================================
+
+Easyclip is licensed under the MIT License (see LICENSE):
+  Copyright (c) 2026 Ajay K Meena and NeonClipping contributors
+  Copyright (c) 2026 Abhay Saini (https://github.com/abhaysaini108)
+
+Easyclip bundles or integrates the following open-source projects and components
+in binary or asset form under their respective licenses:
+
+1. FastAPI (MIT License) — https://fastapi.tiangolo.com/
+2. Starlette & AnyIO (BSD-3-Clause / MIT License)
+3. Uvicorn & H11 (BSD-3-Clause / MIT License)
+4. Pydantic & Pydantic-Core (MIT License)
+5. faster-whisper & CTranslate2 (MIT License) — https://github.com/SYSTRAN/faster-whisper
+6. Hugging Face Hub & Tokenizers (Apache-2.0 License)
+7. ONNX Runtime (MIT License) — https://onnxruntime.ai/
+8. OpenCV (opencv-python-headless) & YuNet Face Detection Model 2023mar
+   (Apache-2.0 / MIT License) — models/face_detection_yunet_2023mar.onnx
+9. Pillow (HPND / MIT-CMU License) & NumPy (BSD-3-Clause License)
+10. yt-dlp & yt-dlp-ejs (Unlicense / MIT License) — https://github.com/yt-dlp/yt-dlp
+11. Streamlink (BSD-2-Clause License) — https://streamlink.github.io/
+12. PyAV / av (BSD-3-Clause License)
+13. Certifi (MPL-2.0 License)
+14. Build & Packaging Toolchains (not redistributing compiler secrets):
+    - Python 3.13 (PSF License)
+    - Nuitka (Apache-2.0 License) & Zig (MIT License)
+    - PyInstaller (GPL-2.0-or-later with Bootloader Exception allowing standalone distribution)
+
+External Runtime Tools (invoked locally if installed by the user/installer, not bundled as raw GPL builds unless supplied separately by user):
+- FFmpeg & FFprobe (LGPL / GPL depending on user build; installed independently via WinGet Gyan.FFmpeg or local ffmpeg/bin)
+- Ollama (MIT License; optional local AI runtime)

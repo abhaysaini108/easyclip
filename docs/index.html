@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Easyclip — Long videos. Short clips. Made easy.</title>
+  <meta name="description" content="Easyclip turns long YouTube, Twitch, and Kick streams or local MP4s into captioned 9:16 short clips locally on your PC. Free, open-source, no uploads, customized and maintained by Abhay Saini.">
+  <meta property="og:title" content="Easyclip — Long videos. Short clips. Made easy.">
+  <meta property="og:description" content="Free, local, open-source AI video clipping studio for Shorts, Reels &amp; TikTok. Maintained by Abhay Saini.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://abhaysaini108.github.io/easyclip/">
+  <meta property="og:image" content="https://abhaysaini108.github.io/easyclip/assets/brand/easyclip-social-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#070b10">
+  <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
+  <link rel="alternate icon" href="assets/brand/favicon.ico">
+  <style>
+    :root {
+      --bg: #070b10;
+      --bg-elev: #0b1117;
+      --card: #0e151d;
+      --card-2: #121c26;
+      --border: #1d2f3c;
+      --border-mint: rgba(46, 242, 168, .28);
+      --text: #f3faf8;
+      --muted: #98b3c0;
+      --mint: #2ef2a8;
+      --mint-2: #6bffd0;
+      --mint-deep: #0c3529;
+      --glow: rgba(46, 242, 168, .18);
+      --sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "Cascadia Code", Consolas, "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; color-scheme: dark; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(900px 520px at 85% -6%, rgba(46, 242, 168, .12), transparent 60%),
+        radial-gradient(760px 440px at 10% 10%, rgba(18, 184, 149, .10), transparent 62%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a { color: var(--mint-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img { max-width: 100%; display: block; }
+    code {
+      font-family: var(--mono);
+      background: #0a141b;
+      border: 1px solid var(--border);
+      color: var(--mint-2);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: .9em;
+    }
+    pre {
+      margin: 12px 0 0;
+      background: #060a0f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: #d8f8ed;
+    }
+
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(7, 11, 16, .84);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 20px;
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -.02em;
+      text-decoration: none;
+    }
+    .brand-link:hover { text-decoration: none; }
+    .brand-link img { width: 32px; height: 32px; flex: 0 0 auto; }
+    .brand-link span em { font-style: normal; color: var(--mint); }
+    .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; font-size: 14px; font-weight: 600; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--mint-2); text-decoration: none; }
+    .nav-cta {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(46, 242, 168, .12);
+      border: 1px solid var(--border-mint);
+      color: var(--mint) !important;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      text-decoration: none !important;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .btn:hover { transform: translateY(-2px); border-color: var(--mint); box-shadow: 0 10px 26px rgba(0, 0, 0, .38); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--mint), var(--mint-2));
+      color: #051610;
+      border-color: transparent;
+      box-shadow: 0 8px 28px var(--glow);
+    }
+    .btn.primary:hover { box-shadow: 0 12px 34px rgba(46, 242, 168, .32); }
+    .btn.outline {
+      background: rgba(46, 242, 168, .08);
+      border-color: var(--border-mint);
+      color: var(--mint-2);
+    }
+
+    /* Hero */
+    .hero { padding: 52px 0 38px; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(46, 242, 168, .10);
+      border: 1px solid var(--border-mint);
+      color: var(--mint-2);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .hero-logo {
+      margin: 18px 0 10px;
+      max-width: 340px;
+      height: auto;
+    }
+    .hero h1 {
+      margin: 6px 0 12px;
+      font-size: clamp(32px, 4.4vw, 50px);
+      line-height: 1.08;
+      letter-spacing: -.03em;
+    }
+    .hero h1 span { color: var(--mint); }
+    .lead {
+      font-size: 17px;
+      color: #c8ded8;
+      max-width: 58ch;
+      margin: 0 0 18px;
+    }
+    .maintainer-pill {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+    .maintainer-pill strong { color: var(--text); }
+    .cta-group { display: flex; flex-wrap: wrap; gap: 11px; margin-bottom: 18px; }
+    .local-notice {
+      background: linear-gradient(180deg, rgba(17, 42, 34, .65), rgba(11, 20, 24, .92));
+      border: 1px solid var(--border-mint);
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 13.5px;
+      color: #c6e6dc;
+    }
+    .local-notice strong { color: var(--mint-2); }
+
+    .hero-media {
+      background: linear-gradient(155deg, #102026, #0a1016);
+      border: 1px solid var(--border-mint);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .55), 0 0 42px rgba(46, 242, 168, .10);
+      animation: floatIn .6s ease both;
+    }
+    .hero-media video {
+      width: 100%;
+      border-radius: 12px;
+      background: #000;
+      display: block;
+    }
+    .hero-media figcaption {
+      padding: 10px 4px 2px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Stats strip */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0 0;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .stat b { display: block; font-size: 22px; color: var(--mint); letter-spacing: -.02em; }
+    .stat span { font-size: 13px; color: var(--muted); }
+
+    /* Sections */
+    section { padding: 42px 0; }
+    .sec-head { margin-bottom: 22px; }
+    .sec-head h2 {
+      margin: 0 0 6px;
+      font-size: clamp(24px, 3vw, 32px);
+      letter-spacing: -.02em;
+    }
+    .sec-head p { margin: 0; color: var(--muted); max-width: 66ch; }
+
+    /* Cards & grids */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      transition: border-color .18s ease, transform .18s ease;
+    }
+    .card:hover { border-color: var(--border-mint); transform: translateY(-2px); }
+    .card .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(46, 242, 168, .12);
+      color: var(--mint-2);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 18px; color: var(--text); }
+    .card p { margin: 0; font-size: 14.5px; color: var(--muted); }
+
+    /* Screenshots gallery */
+    .shot-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: border-color .18s ease, transform .18s ease;
+    }
+    .shot-card:hover { border-color: var(--border-mint); transform: translateY(-2px); }
+    .shot-card.wide { grid-column: 1 / -1; }
+    .shot-card img { width: 100%; height: auto; border-bottom: 1px solid var(--border); }
+    .shot-card .cap { padding: 14px 18px; }
+    .shot-card .cap b { display: block; color: var(--text); margin-bottom: 4px; font-size: 15px; }
+    .shot-card .cap span { color: var(--muted); font-size: 13.5px; }
+
+    /* Setup steps */
+    .step-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      min-width: 0;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--mint);
+      color: #051610;
+      font-weight: 800;
+      font-size: 13px;
+      margin-right: 8px;
+    }
+    .step-card h3 { margin: 0 0 8px; font-size: 17px; display: flex; align-items: center; }
+    .step-card p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 560px; font-size: 14.5px; }
+    th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg-elev); color: var(--mint-2); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+    tr:last-child td { border-bottom: none; }
+    td { color: var(--muted); }
+    td:first-child { color: var(--text); font-weight: 600; white-space: nowrap; }
+
+    /* Brand showcase strip */
+    .brand-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .brand-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 120px;
+    }
+    .brand-tile.light-bg { background: #f2fbf7; color: #070b10; }
+    .brand-tile small { color: var(--muted); font-size: 12px; }
+    .brand-tile.light-bg small { color: #315447; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-elev);
+      padding: 28px 0 42px;
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .foot-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 16px; }
+
+    @keyframes floatIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { animation: none !important; transition: none !important; }
+    }
+    @media (max-width: 920px) {
+      .hero-grid { grid-template-columns: minmax(0, 1fr); }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3, .brand-strip { grid-template-columns: minmax(0, 1fr); }
+      .grid-2, .step-list { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .topbar-inner { padding: 10px 14px; }
+      .nav-links { gap: 10px; font-size: 13px; }
+      .btn { width: 100%; }
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-link" href="#">
+        <img src="assets/brand/easyclip-icon.svg" alt="Easyclip icon">
+        <span>Easy<em>clip</em></span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#setup">Install</a>
+        <a href="#requirements">Requirements</a>
+        <a class="nav-cta" href="https://github.com/abhaysaini108/easyclip/releases/latest" target="_blank" rel="noopener">Official Releases</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow">Free · Local · Compiled Standalone · MIT</span>
+          <img class="hero-logo" src="assets/brand/easyclip-logo-transparent.png" alt="Easyclip — Long videos. Short clips. Made easy.">
+          <h1>Long videos. Short clips. <span>Made easy.</span></h1>
+          <p class="lead">
+            Easyclip turns long YouTube, Twitch, and Kick streams or local MP4 files into ready-to-post vertical
+            <strong>9:16</strong> clips with word-timed captions, speaker framing, and local AI scoring — 100% on your own PC.
+            No account, no subscription, and nothing leaves your machine.
+          </p>
+          <div class="maintainer-pill">
+            <span>Customized and maintained by <strong>Abhay Saini</strong></span>
+            <span>·</span>
+            <a href="https://github.com/abhaysaini108" target="_blank" rel="noopener">github.com/abhaysaini108</a>
+            <span>·</span>
+            <span>MIT License (originally forked from NeonClipping by Ajay K Meena)</span>
+          </div>
+
+          <div class="cta-group">
+            <a class="btn primary" href="https://github.com/abhaysaini108/easyclip/releases/latest/download/Easyclip-Setup.bat">⬇ Download Application (.bat)</a>
+            <a class="btn outline" href="https://github.com/abhaysaini108/easyclip/releases/latest/download/Easyclip-Portable-Windows.zip">📦 Download Portable ZIP</a>
+            <a class="btn" href="http://127.0.0.1:8771">▶ Open Local Application</a>
+            <a class="btn" href="https://github.com/abhaysaini108/easyclip" target="_blank" rel="noopener">★ Official Repository</a>
+            <a class="btn" href="https://github.com/abhaysaini108" target="_blank" rel="noopener">👤 GitHub Profile</a>
+          </div>
+
+          <div class="local-notice" role="note">
+            <strong>Important: Local Server Required</strong> — <strong>Open Local Application</strong> links to
+            <code>http://127.0.0.1:8771</code> on your PC. Start Easyclip locally first via <code>Start_Easyclip.bat</code>
+            (port <code>8771</code>) or <code>run.ps1</code> / <code>./run.sh</code> before clicking it. This public site does not run video processing in the cloud.
+          </div>
+        </div>
+
+        <figure class="hero-media">
+          <video controls muted loop playsinline poster="demo-poster.jpg" preload="metadata">
+            <source src="demo.mp4" type="video/mp4">
+          </video>
+          <figcaption>
+            <span>Easyclip local workflow demo — paste link, frame camera, export 1080×1920 clips</span>
+            <a href="Easyclip-Guide-EN-HI.pdf">📘 Bilingual Guide (EN + हिंदी PDF)</a>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="stats" aria-label="Key capabilities">
+        <div class="stat"><b>97 s</b><span>85-min stream in Fast audio-first mode</span></div>
+        <div class="stat"><b>11 Layouts</b><span>Facecam + gameplay, circle, split &amp; blur</span></div>
+        <div class="stat"><b>52 Languages</b><span>Hinglish, हिंदी &amp; YouTube word timings</span></div>
+        <div class="stat"><b>24h Cleanup</b><span>Safe automatic temporary-file management</span></div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="sec-head">
+        <h2>Everything you need for local clip creation</h2>
+        <p>Fast highlight discovery, custom backgrounds, frame-accurate re-editing, and automated storage protection in a dark, distraction-free studio.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <span class="badge">Pipeline</span>
+          <h3>Audio-First &amp; Deep Modes</h3>
+          <p>Fast mode downloads only the audio track first, ranks loudness jumps, 2–4 kHz vocal spikes, and local LLM hooks, then fetches only the chosen clip ranges.</p>
+        </article>
+        <article class="card">
+          <span class="badge">Visuals</span>
+          <h3>11 Native Layouts &amp; 5 Backgrounds</h3>
+          <p>Stack camera and gameplay, use circular PiP, full-screen crop, or blurred fill — plus Blurred Video, Solid Color, Gradient, Custom Image, or Custom Video backdrops.</p>
+        </article>
+        <article class="card">
+          <span class="badge">Captions</span>
+          <h3>Word-Timed &amp; Hinglish Support</h3>
+          <p>Uses YouTube’s own word-timed captions when present, falls back to local Whisper when needed, and converts Hindi speech cleanly into readable Hinglish.</p>
+        </article>
+        <article class="card">
+          <span class="badge">Editing</span>
+          <h3>Saved Clip Library &amp; Re-Editing</h3>
+          <p>Edit saved clip framing, speaker size, subtitle words, style presets, or trim bounds in <strong>My clips</strong> without re-downloading source footage.</p>
+        </article>
+        <article class="card">
+          <span class="badge">Live</span>
+          <h3>Live Stream &amp; Phone Remote</h3>
+          <p>Monitor Twitch or YouTube Live chat velocity spikes in real time, trigger instant 30 s clips, or control live clipping from a phone on the same Wi-Fi with PIN auth.</p>
+        </article>
+        <article class="card">
+          <span class="badge">Storage</span>
+          <h3>Protected Storage &amp; 24h Auto-Cleanup</h3>
+          <p>Final exported clips, subtitles, thumbnails, and Whisper AI models stay protected while old temporary renders and source caches clean up safely on schedule.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="screenshots">
+      <div class="sec-head">
+        <h2>Easyclip Studio Screenshots</h2>
+        <p>Captured directly from the local Easyclip application running on <code>http://127.0.0.1:8771</code>.</p>
+      </div>
+      <div class="grid-2">
+        <figure class="shot-card wide">
+          <img src="assets/hero-ui.png" alt="Easyclip Studio hero interface and Step 01 video import">
+          <figcaption class="cap">
+            <b>Easyclip Workspace &amp; System Readiness</b>
+            <span>Paste YouTube, Twitch, Kick links or upload an MP4, verify FFmpeg / GPU / AI readiness, and start generating in one click.</span>
+          </figcaption>
+        </figure>
+        <figure class="shot-card">
+          <img src="assets/layouts.png" alt="Easyclip 11 native vertical layouts and facecam presets">
+          <figcaption class="cap">
+            <b>11 Native Layouts &amp; Auto Facecam</b>
+            <span>Instant framing geometry shared between browser preview and FFmpeg export.</span>
+          </figcaption>
+        </figure>
+        <figure class="shot-card">
+          <img src="assets/background-settings.png" alt="Easyclip Background Settings with 5 modes">
+          <figcaption class="cap">
+            <b>5-Mode Background Settings</b>
+            <span>Switch between Blurred Video, Solid Color, Gradient Background, Custom Image, and Custom Video with live 9:16 preview.</span>
+          </figcaption>
+        </figure>
+        <figure class="shot-card">
+          <img src="assets/my-clips.png" alt="Easyclip My clips library with saved playable MP4s">
+          <figcaption class="cap">
+            <b>My Clips Library</b>
+            <span>Play, trim, re-style, export SRT captions, or download protected final MP4 clips anytime.</span>
+          </figcaption>
+        </figure>
+        <figure class="shot-card">
+          <img src="assets/storage-management.png" alt="Easyclip Storage Management and 24-hour automatic cleanup controls">
+          <figcaption class="cap">
+            <b>Storage Management &amp; Cleanup Audit</b>
+            <span>Clear breakdown of protected clips vs temporary caches, retention selector, and cleanup history log.</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="setup">
+      <div class="sec-head">
+        <h2>Installation Guide</h2>
+        <p>Standalone compiled Windows releases require <strong>no Python, Nuitka, Zig, or PyInstaller</strong> — every package is cryptographically verified before launch.</p>
+      </div>
+      <div class="step-list">
+        <div class="step-card">
+          <h3><span class="step-num">1</span> Windows One-Click Installer (Zero Prerequisites)</h3>
+          <p>Download <a href="https://github.com/abhaysaini108/easyclip/releases/latest/download/Easyclip-Setup.bat">Easyclip-Setup.bat</a> and run it. No Python or build tools needed: it verifies the RSA-2048 signed manifest (<code>SHA256SUMS.txt.sig</code> + <code>SHA256SUMS.txt</code>), ensures FFmpeg is installed, extracts compiled <code>Easyclip.exe</code> into <code>%LOCALAPPDATA%\Easyclip</code>, creates Desktop shortcuts, and launches on port <code>8771</code>.</p>
+        </div>
+        <div class="step-card">
+          <h3><span class="step-num">2</span> Portable Windows ZIP</h3>
+          <p>Download <a href="https://github.com/abhaysaini108/easyclip/releases/latest/download/Easyclip-Portable-Windows.zip">Easyclip-Portable-Windows.zip</a>, extract anywhere, double-click <code>Easyclip.exe</code> or <code>Start_Easyclip.bat</code> to launch on port <code>8771</code>, and open <a href="http://127.0.0.1:8771">http://127.0.0.1:8771</a>.</p>
+        </div>
+        <div class="step-card">
+          <h3><span class="step-num">3</span> Optional AI &amp; On-Demand Speech Models</h3>
+          <p>YouTube links with captions need <strong>0 MB</strong> of extra models. Videos without captions download a local Whisper model on demand (<code>large-v3-turbo</code> ~<strong>1.6 GB</strong> or <code>large-v3</code> ~<strong>3.0 GB</strong>). Install <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a> with <code>ollama pull llama3.2:3b</code> (~<strong>2.0 GB</strong>) for local AI hooks &amp; scoring.</p>
+        </div>
+        <div class="step-card">
+          <h3><span class="step-num">4</span> Verify Release &amp; Read Bilingual Guide</h3>
+          <p>Every official release ships with <code>SHA256SUMS.txt</code>, RSA-2048 signature <code>SHA256SUMS.txt.sig</code>, and <code>release-manifest.json.sig</code>. Check <a href="https://github.com/abhaysaini108/easyclip/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a>, <a href="Easyclip-Guide-EN-HI.pdf">Easyclip-Guide-EN-HI.pdf</a>, or <a href="EASYCLIP-AGENT-SETUP-PROMPT.txt">EASYCLIP-AGENT-SETUP-PROMPT.txt</a>.</p>
+          <pre>Get-FileHash .\Easyclip-Portable-Windows.zip -Algorithm SHA256
+Get-Content .\SHA256SUMS.txt</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="requirements">
+      <div class="sec-head">
+        <h2>System Requirements</h2>
+        <p>Packaged for Windows 10/11 64-bit with zero Python or compiler prerequisites — CPU mode included, GPU optional.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Minimum</th>
+              <th>Recommended</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Operating System</td>
+              <td>Windows 10 / 11 64-bit</td>
+              <td>Windows 11 64-bit</td>
+            </tr>
+            <tr>
+              <td>Runtime &amp; Compilers</td>
+              <td>Zero prerequisites (standalone <code>Easyclip.exe</code> bundle)</td>
+              <td>No Python, Nuitka, Zig, or PyInstaller needed</td>
+            </tr>
+            <tr>
+              <td>Media Tools</td>
+              <td>FFmpeg &amp; ffprobe (auto-checked by Setup)</td>
+              <td>FFmpeg 7+ / 9+ on PATH or WinGet</td>
+            </tr>
+            <tr>
+              <td>GPU Acceleration</td>
+              <td>Optional (x264 CPU fallback works out of box)</td>
+              <td>NVIDIA NVENC / CUDA, AMD AMF, or Intel QSV</td>
+            </tr>
+            <tr>
+              <td>Speech Fallback (On-Demand)</td>
+              <td>0 MB when video has YouTube word-timed captions</td>
+              <td>Whisper <code>large-v3-turbo</code> (~1.6 GB) or <code>large-v3</code> (~3.0 GB)</td>
+            </tr>
+            <tr>
+              <td>Local AI &amp; Storage (Optional)</td>
+              <td>8 GB RAM · 10 GB free disk (audio + motion scoring)</td>
+              <td>16 GB RAM · 20 GB+ SSD · Ollama <code>llama3.2:3b</code> (~2.0 GB)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-label="Brand Identity">
+      <div class="sec-head">
+        <h2>Easyclip Identity Assets</h2>
+        <p>Original vector SVG, transparent PNGs, and light/dark brand lockups bundled inside <code>assets/brand/</code>.</p>
+      </div>
+      <div class="brand-strip">
+        <div class="brand-tile">
+          <img src="assets/brand/easyclip-logo-dark.svg" alt="Easyclip dark variant logo" style="max-height:56px">
+          <small>Dark theme horizontal lockup</small>
+        </div>
+        <div class="brand-tile light-bg">
+          <img src="assets/brand/easyclip-logo-light.svg" alt="Easyclip light variant logo" style="max-height:56px">
+          <small>Light theme horizontal lockup</small>
+        </div>
+        <div class="brand-tile">
+          <img src="assets/brand/easyclip-icon-transparent.png" alt="Easyclip standalone icon" style="height:56px;width:56px">
+          <small>Standalone icon (SVG / PNG / Windows ICO)</small>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <div>
+        <strong>Easyclip</strong> — Long videos. Short clips. Made easy.<br>
+        Customized &amp; maintained by <a href="https://github.com/abhaysaini108" target="_blank" rel="noopener">Abhay Saini</a> ·
+        MIT License (originally forked from <a href="https://github.com/iamajmeena/neonclipping" target="_blank" rel="noopener">NeonClipping</a> by Ajay K Meena).
+      </div>
+      <div class="foot-links">
+        <a href="http://127.0.0.1:8771">Open Local App (8771)</a>
+        <a href="https://github.com/abhaysaini108/easyclip" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/abhaysaini108" target="_blank" rel="noopener">Abhay Saini</a>
+        <a href="Easyclip-Guide-EN-HI.pdf">PDF Guide</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
